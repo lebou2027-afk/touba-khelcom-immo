@@ -1,4 +1,4 @@
-const CACHE = "tki-immo-v1";
+const CACHE = "tki-immo-v2";
 const FILES = [
   "./",
   "./index.html",
