@@ -344,16 +344,22 @@ async function sv(){
 async function hsh(s){try{var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tki:"+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}catch(e){return btoa(unescape(encodeURIComponent("tki:"+s)))}}
 function admOpen(){$("#adm").hidden=false;document.body.style.overflow="hidden";am("");admOK?admView():admLogin()}
 function admClose(){$("#adm").hidden=true;document.body.style.overflow="";try{if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+/* MODE TEST LOCAL (sans serveur, ex. GitHub Pages) : mot de passe vérifié dans le navigateur, modifications gardées sur cet appareil uniquement */
+var LOCAL_H="23fcf96ab130071c123646e62cf98c2a3463820cade1efc3b94233b426a89a6a";
+async function localLogin(pw){
+  if((await hsh(pw))===LOCAL_H){ADMPW="";SRV=false;admOK=true;admView();am("Mode test : les modifications restent sur cet appareil et ne sont pas visibles par les visiteurs.")}
+  else am("Mot de passe incorrect.",1)}
 function admLogin(){
-  $("#admBody").innerHTML='<div id="alf" style="display:grid;gap:12px"><p>Entrez le mot de passe administrateur.</p><label>Mot de passe<input type="text" id="alp" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></label><button class="btn g" id="alb" type="button">Se connecter</button></div>';
+  $("#admBody").innerHTML='<div id="alf" style="display:grid;gap:12px"><p>Entrez le mot de passe administrateur.</p><label>Mot de passe<input type="password" id="alp" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label><button class="btn g" id="alb" type="button">Se connecter</button></div>';
   $("#alp").focus();
   var go=async function(){
     var pw=$("#alp").value.trim();if(!pw)return;am("Vérification…");
     try{var r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:pw})});
       if(r.status===401){am("Mot de passe incorrect.",1);return}
-      if(!r.ok){var e=await r.json().catch(function(){return{}});am(e.error||"Erreur du serveur.",1);return}
+      if(r.status===404||r.status===405){await localLogin(pw);return}
+      if(!r.ok){var e=await r.json().catch(function(){return{}});am(e.error||("Erreur du serveur (code "+r.status+"). Vérifiez la variable du mot de passe côté serveur."),1);return}
       ADMPW=pw;SRV=true;admOK=true;am("");admView()}
-    catch(x){am("Serveur introuvable : l’administration fonctionne seulement sur le site en ligne.",1)}};
+    catch(x){await localLogin(pw)}};
   $("#alb").onclick=go;
   $("#alp").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}};
 }
