@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B3D2E">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TOUBA KHELCOM IMMO – Immobilier et matériaux de construction</title>
@@ -400,6 +402,11 @@ window.addEventListener("hashchange",function(){if(location.hash==="#admin"&&$("
 renderBiens("all");renderProds();
 fetch("/api/data",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.biens||!d.prods)return;biens=rest(d.biens,bbase);prods=rest(d.prods,base);SRV=true;renderBiens(curF);renderProds()}).catch(function(){});
 if(location.hash==="#admin")admOpen();
+</script>
+  <script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
 </script>
 </body>
 </html>
